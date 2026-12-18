@@ -64,6 +64,16 @@ public class CookieStopAuthenticator implements Authenticator {
 
         Map<String, ClientScopeModel> clientScopes = context.getAuthenticationSession().getClient().getClientScopes(true);
 
+        // Attach user to this flow only when user has a valid parent authentication
+        // session and,
+        // - Current client session exists or,
+        // - Current client session does not exist and client scopes contains
+        // authenticated IDP
+        if (parentAuthUserSession != null && (clientSessionModel != null
+                || (clientSessionModel == null && clientScopes.containsKey(existingSessionIdp)))) {
+            context.setUser(authResult.getUser());
+        }
+
         // 2. if re-authentication is required, proceed to login process
         if (protocol.requireReauthentication(authResult.getSession(), currentAuthSession)) {
             currentAuthSession.setAuthNote(AuthenticationManager.FORCED_REAUTHENTICATION, "true");
@@ -102,10 +112,7 @@ public class CookieStopAuthenticator implements Authenticator {
         if (parentAuthUserSession != null && (clientSessionModel != null
                 || (clientSessionModel == null && clientScopes.containsKey(existingSessionIdp)))) {
             context.getAuthenticationSession().setAuthNote(AuthenticationManager.SSO_AUTH,
-                    "true");
-            // Bind the user only on success. Binding earlier leaves the user attached when
-            // falling through via attempted(), which Keycloak 26.8.3 rejects (CVE-2026-114461).
-            context.setUser(authResult.getUser());
+                    authResult.getUser().getId());
             context.attachUserSession(authResult.getSession());
             context.success();
         } else {
