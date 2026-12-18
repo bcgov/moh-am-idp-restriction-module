@@ -5,7 +5,7 @@
   <groupId>ca.bc.gov.hlth</groupId>
   <artifactId>IdpRestrictionModule</artifactId>
   <packaging>jar</packaging>
-  <version>1.0.3</version>
+  <version>1.0.4</version>
   <name>IdpRestrictionModule</name>
   <url>http://maven.apache.org</url>
 
