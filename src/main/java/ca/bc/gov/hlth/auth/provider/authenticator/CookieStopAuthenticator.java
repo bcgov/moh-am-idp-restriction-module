@@ -31,6 +31,10 @@ public class CookieStopAuthenticator implements Authenticator {
 
     private static final Logger logger = Logger.getLogger(CookieStopAuthenticator.class);
 
+    static {
+        logger.info("CookieStopAuthenticator loaded (SSO_AUTH set to user ID, Keycloak 26.8.3 fix)");
+    }
+
     @Override
     public boolean requiresUser() {
         return false;
@@ -112,7 +116,7 @@ public class CookieStopAuthenticator implements Authenticator {
         if (parentAuthUserSession != null && (clientSessionModel != null
                 || (clientSessionModel == null && clientScopes.containsKey(existingSessionIdp)))) {
             context.getAuthenticationSession().setAuthNote(AuthenticationManager.SSO_AUTH,
-                    "true");
+                    authResult.getUser().getId());
             context.attachUserSession(authResult.getSession());
             context.success();
         } else {
